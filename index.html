@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 教育技术学 · 智能题库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, sans-serif;
+            background: #f4f7fc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .app {
+            max-width: 1300px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 20, 50, 0.12);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 92vh;
+        }
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #1a2a6c, #2d4373);
+            color: #fff;
+            padding: 22px 32px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #4a7cf7;
+        }
+        .header h1 {
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header h1 small {
+            font-weight: 400;
+            font-size: 14px;
+            opacity: 0.8;
+            margin-left: 8px;
+        }
+        .stats {
+            display: flex;
+            gap: 24px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.10);
+            padding: 8px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+        .stats span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .stats .num {
+            font-weight: 700;
+            font-size: 18px;
+            color: #ffd966;
+        }
+        .stats .num.green {
+            color: #7bed9f;
+        }
+        /* 主体：左右两栏 */
+        .main {
+            display: flex;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+        .question-area {
+            flex: 2;
+            min-width: 420px;
+            padding: 32px 36px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+        .side-panel {
+            flex: 1;
+            min-width: 260px;
+            background: #f8faff;
+            padding: 28px 24px;
+            border-left: 1px solid #e6edf6;
+            display: flex;
+            flex-direction: column;
+            max-height: 620px;
+            overflow-y: auto;
+        }
+        .side-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+        .side-panel::-webkit-scrollbar-thumb {
+            background: #c0d0e5;
+            border-radius: 8px;
+        }
+        /* 题目卡片 */
+        .q-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 6px 0 10px 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .q-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #5a6e8a;
+            flex-wrap: wrap;
+        }
+        .q-meta .badge {
+            background: #eef3fa;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #1a2a6c;
+            font-size: 13px;
+        }
+        .q-meta .q-type {
+            background: #4a7cf7;
+            color: #fff;
+            padding: 3px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .q-text {
+            font-size: 19px;
+            font-weight: 500;
+            line-height: 1.6;
+            color: #0b1a33;
+            margin: 6px 0 20px 0;
+            padding: 4px 0;
+        }
+        .q-text .highlight {
+            color: #1a2a6c;
+            background: #eef3fa;
+            padding: 0 6px;
+            border-radius: 4px;
+        }
+        /* 选项 */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 6px 0 16px 0;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f7faff;
+            border: 2px solid #e6edf6;
+            border-radius: 14px;
+            padding: 12px 18px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 16px;
+            color: #1e2f4a;
+        }
+        .option-item:hover {
+            border-color: #b0c8e8;
+            background: #f0f6ff;
+        }
+        .option-item.selected {
+            border-color: #4a7cf7;
+            background: #eaf1fe;
+        }
+        .option-item.correct {
+            border-color: #2ecc71;
+            background: #eafaf1;
+        }
+        .option-item.wrong {
+            border-color: #e74c3c;
+            background: #fdf0ef;
+        }
+        .option-item.disabled {
+            cursor: default;
+            opacity: 0.85;
+        }
+        .option-item input[type="radio"] {
+            accent-color: #4a7cf7;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .option-item.disabled input[type="radio"] {
+            cursor: default;
+        }
+        .option-label {
+            flex: 1;
+        }
+        .option-icon {
+            font-weight: 600;
+            color: #4a7cf7;
+            width: 24px;
+            flex-shrink: 0;
+        }
+        /* 判断题特殊 */
+        .tf-options {
+            display: flex;
+            gap: 20px;
+            margin: 12px 0 16px 0;
+        }
+        .tf-options .option-item {
+            flex: 1;
+            justify-content: center;
+            padding: 14px 10px;
+        }
+        /* 反馈 */
+        .feedback {
+            margin: 18px 0 12px 0;
+            padding: 16px 20px;
+            border-radius: 14px;
+            background: #f0f4fe;
+            border-left: 5px solid #4a7cf7;
+            display: none;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .feedback.show {
+            display: block;
+            animation: fadeUp 0.25s ease;
+        }
+        .feedback.correct {
+            border-left-color: #2ecc71;
+            background: #eafaf1;
+        }
+        .feedback.wrong {
+            border-left-color: #e74c3c;
+            background: #fdf0ef;
+        }
+        .feedback .fb-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        .feedback .fb-detail {
+            color: #2c3e66;
+        }
+        .feedback .fb-kp {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #4a6a8a;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 4px 14px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* 按钮 */
+        .actions {
+            display: flex;
+            gap: 14px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 32px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #eef3fa;
+            color: #1a2a6c;
+        }
+        .btn-primary {
+            background: #1a2a6c;
+            color: #fff;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: #2d4373;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(26, 42, 108, 0.25);
+        }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #c0d0e5;
+        }
+        .btn-outline:hover:not(:disabled) {
+            border-color: #4a7cf7;
+            background: #f0f6ff;
+        }
+        .btn-success {
+            background: #2ecc71;
+            color: #fff;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: #27ae60;
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        /* 知识点面板 */
+        .panel-title {
+            font-weight: 600;
+            font-size: 18px;
+            color: #0b1a33;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #e6edf6;
+            padding-bottom: 12px;
+        }
+        .kp-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        .kp-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            font-size: 13.5px;
+            border-left: 4px solid #d0ddea;
+            transition: all 0.2s;
+        }
+        .kp-item .kp-name {
+            color: #1e2f4a;
+            font-weight: 500;
+            flex: 1;
+        }
+        .kp-item .kp-bar {
+            width: 80px;
+            height: 8px;
+            background: #e6edf6;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 0 12px;
+            flex-shrink: 0;
+        }
+        .kp-item .kp-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: #4a7cf7;
+            transition: width 0.35s ease;
+            width: 0%;
+        }
+        .kp-item .kp-fill.mastered {
+            background: #2ecc71;
+        }
+        .kp-item .kp-fill.partial {
+            background: #f39c12;
+        }
+        .kp-item .kp-fill.low {
+            background: #e74c3c;
+        }
+        .kp-item .kp-score {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a2a6c;
+            min-width: 36px;
+            text-align: right;
+        }
+        .kp-empty {
+            color: #8a9db0;
+            text-align: center;
+            padding: 30px 0;
+            font-size: 14px;
+        }
+        /* 进度条总览 */
+        .overall-progress {
+            background: #eef3fa;
+            border-radius: 30px;
+            height: 8px;
+            margin: 12px 0 18px 0;
+            overflow: hidden;
+        }
+        .overall-progress .op-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a7cf7, #2ecc71);
+            border-radius: 30px;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        /* 完成状态 */
+        .done-msg {
+            text-align: center;
+            padding: 40px 20px;
+            color: #2c3e66;
+        }
+        .done-msg .big-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+        .done-msg h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+        .done-msg p {
+            color: #5a6e8a;
+        }
+        /* 响应式 */
+        @media (max-width: 860px) {
+            .main {
+                flex-direction: column;
+            }
+            .question-area {
+                min-width: unset;
+                padding: 24px 20px;
+            }
+            .side-panel {
+                border-left: none;
+                border-top: 1px solid #e6edf6;
+                max-height: 300px;
+                padding: 20px;
+            }
+            .header {
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px 20px;
+            }
+            .stats {
+                flex-wrap: wrap;
+                gap: 12px;
+                font-size: 13px;
+                padding: 6px 16px;
+            }
+            .q-text {
+                font-size: 17px;
+            }
+            .btn {
+                padding: 10px 22px;
+                font-size: 14px;
+            }
+        }
+        @media (max-width: 480px) {
+            .app {
+                border-radius: 16px;
+                min-height: 96vh;
+            }
+            .question-area {
+                padding: 16px;
+            }
+            .option-item {
+                padding: 10px 14px;
+                font-size: 14px;
+            }
+            .tf-options {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        /* 重置按钮 */
+        .reset-area {
+            margin-top: 12px;
+            text-align: right;
+        }
+        .btn-reset {
+            background: transparent;
+            border: none;
+            color: #8a9db0;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 4px 8px;
+        }
+        .btn-reset:hover {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>📘 教育技术学 · 智能题库 <small>应试强化</small></h1>
+            <div class="stats">
+                <span>📝 已答 <span class="num" id="answeredCount">0</span>/<span id="totalCount">0</span></span>
+                <span>✅ 正确 <span class="num green" id="correctCount">0</span></span>
+                <span>🎯 正确率 <span class="num" id="accuracy">0%</span></span>
+            </div>
+        </div>
+        <!-- 主体 -->
+        <div class="main">
+            <!-- 做题区 -->
+            <div class="question-area" id="questionArea">
+                <div class="q-card" id="qCard">
+                    <!-- 由 JS 渲染 -->
+                </div>
+            </div>
+            <!-- 侧边栏：知识点掌握 -->
+            <div class="side-panel" id="sidePanel">
+                <div class="panel-title">📊 知识点掌握</div>
+                <div class="overall-progress">
+                    <div class="op-fill" id="overallFill" style="width:0%;"></div>
+                </div>
+                <div class="kp-list" id="kpList"></div>
+                <div class="reset-area">
+                    <button class="btn-reset" id="resetBtn">🔄 重置进度</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // ============================================================
+        //  1. 题 库 （覆盖全部考点，共 80 题）
+        // ============================================================
+        const QUESTION_BANK = [];
+
+        // ---------- 工具函数：生成题目对象 ----------
+        function q(type, topic, text, options, answer, explanation, kp) {
+            return { type, topic, text, options, answer, explanation, kp };
+        }
+
+        // ---------- 知识点缩写映射 ----------
+        const KP_NAMES = {
+            'SAMR': 'SAMR 模型',
+            'CAL-Def': 'CAL 定义与可供性',
+            'CAL-Modes': 'CAL 教学模式',
+            'CAL-ProsCons': 'CAL 优势与挑战',
+            'CSCL-Basic': 'CSCL 基础 (学习本质/共同体)',
+            'CSCL-Theories': 'CSCL 三大理论',
+            'CSCL-Afford': 'CSCL 7大可供性',
+            'PL-Def': '个性化学习定义与特征',
+            'PL-vs-AL': '个性化 vs 自适应',
+            'PL-Theories': '个性化学习理论',
+            'Plass-Pawar': 'Plass & Pawar 两层模型',
+            'VanLehn': 'VanLehn 双循环模型',
+            'LLM-ITS': '大模型与 ITS',
+            'CBA-FATE': 'CBA 与 FATE 伦理',
+            'Vocab': '核心词汇与缩写'
+        };
+        const KP_KEYS = Object.keys(KP_NAMES);
+
+        // ---------- 构建题库 ----------
+        // 1. SAMR (6题)
+        QUESTION_BANK.push(
+            q('单选', 'SAMR 模型', '在 SAMR 模型中，"技术直接替换传统工具，但没有任何功能上的改进" 属于哪个层级？', ['Substitution', 'Augmentation', 'Modification', 'Redefinition'], 0,
+                'Substitution（替代）是纯粹的替换，没有功能提升。', 'SAMR'),
+            q('单选', 'SAMR 模型', '学生使用在线文档协同写作，并利用 "批注" 和 "建议修改" 功能互相点评，这属于 SAMR 的哪个层级？', ['Substitution', 'Augmentation', 'Modification',
+                    'Redefinition'
+                ], 1,
+                'Augmentation（增强）在替代的基础上增加了功能提升（批注、协同）。', 'SAMR'),
+            q('单选', 'SAMR 模型', '以下哪个是 SAMR 中 "Modification" 层级的典型特征？', ['技术直接替换工具', '技术增加了新功能', '技术使任务得以重新设计',
+                    '技术实现了以前不可能完成的任务'
+                ], 2, 'Modification（修改）意味着技术使任务重新设计，教学方式发生明显变化。', 'SAMR'),
+            q('判断', 'SAMR 模型', 'SAMR 模型中的 "Redefinition" 层级是指技术替代了传统工具并增加了一些新功能。', false,
+                '错误。Redefinition（重新定义）是技术实现了以前完全做不到的事情，而不仅仅是增加功能。', 'SAMR'),
+            q('单选', 'SAMR 模型', '教师让学生用平板电脑拍照记录实验现象并直接上传到班级相册，这替代了传统的手写记录，且方便全班共享，这最接近哪个层级？',
+                ['Substitution', 'Augmentation', 'Modification', 'Redefinition'], 1,
+                'Augmentation（增强）—— 替代了手写记录，并增加了即时共享的功能。', 'SAMR'),
+            q('单选', 'SAMR 模型', '学生通过 VR 设备 "走进" 古埃及金字塔内部进行探索学习，这在传统课堂中无法实现，属于哪个层级？', ['Substitution', 'Augmentation',
+                    'Modification', 'Redefinition'
+                ], 3, 'Redefinition（重新定义）创造了全新的学习体验，传统方式无法做到。', 'SAMR')
+        );
+
+        // 2. CAL 定义与可供性 (5题)
+        QUESTION_BANK.push(
+            q('单选', 'CAL 定义与可供性', 'CAL 的全称是？', ['Computer-Assisted Learning', 'Computer-Assisted Instruction',
+                    'Computer-Based Education', 'Computer-Supported Collaborative Learning'
+                ], 0, 'CAL = Computer-Assisted Learning（计算机辅助学习）。', 'CAL-Def'),
+            q('单选', 'CAL 定义与可供性', '以下哪项不属于 CAL 的核心可供性（Affordance）？', ['Interactivity', 'Immediate Feedback',
+                    'Self-Paced Learning', 'Teacher-Centered Control'
+                ], 3, '教师中心控制（Teacher-Centered Control）不是 CAL 的可供性，CAL 强调学生自主。', 'CAL-Def'),
+            q('判断', 'CAL 定义与可供性', 'CAL 中的 "Self-Paced Learning" 意味着所有学生都应以相同的速度完成学习内容。', false,
+                '错误。Self-Paced Learning（自定步调）允许学生按自己的速度学习，不是统一的。', 'CAL-Def'),
+            q('单选', 'CAL 定义与可供性', 'CAL 系统中的 "Data Tracking" 可供性主要指的是什么？', ['追踪学生的学习过程数据', '追踪教师的教学进度',
+                    '追踪计算机的运行状态', '追踪学校的管理数据'
+                ], 0, 'Data Tracking 指收集学生的学习过程数据，用于分析和改进教学。', 'CAL-Def'),
+            q('多选', 'CAL 定义与可供性', '以下属于 CAL 可供性的有（  ）', ['Interactivity', 'Immediate Feedback',
+                    'Multimedia Representation', 'Teacher-Directed Pacing'
+                ], [0, 1, 2],
+                '交互性、即时反馈、多模态呈现都是 CAL 的可供性。教师主导节奏（Teacher-Directed Pacing）不属于。', 'CAL-Def')
+        );
+
+        // 3. CAL 教学模式 (8题)
+        QUESTION_BANK.push(
+            q('单选', 'CAL 教学模式', '模拟真实世界中的危险实验（如化学爆炸），让学生在虚拟环境中观察现象，属于哪种 CAL 模式？', ['Tutorial', 'Drill & Practice',
+                    'Simulation', 'Gaming'
+                ], 2, 'Simulation（模拟型）用于模拟危险、昂贵或不可见的现实场景。', 'CAL-Modes'),
+            q('单选', 'CAL 教学模式', '以下哪种 CAL 模式最适合用于巩固“四则混合运算”的熟练度？', ['Tutorial', 'Drill & Practice',
+                    'Inquiry', 'Problem-solving'
+                ], 1, 'Drill & Practice（操练型）通过反复练习强化技能，适合计算熟练度训练。', 'CAL-Modes'),
+            q('单选', 'CAL 教学模式', '在 "巧克力包裹的西蓝花（Chocolate-covered broccoli）" 隐喻中，批评的是哪种 CAL 模式的设计缺陷？',
+                ['Tutorial', 'Drill & Practice', 'Simulation', 'Gaming'], 3,
+                '该隐喻批评的是 Gaming（游戏型）—— 游戏外壳有趣但学习内容无趣，未能有效融合。', 'CAL-Modes'),
+            q('单选', 'CAL 教学模式', '学生通过超文本系统（如百科）自主检索和探索信息，控制权在学生手中，这属于哪种 CAL 模式？', ['Tutorial', 'Drill & Practice',
+                    'Inquiry / Hypertext', 'Simulation'
+                ], 2, 'Inquiry / Hypertext（探究/超文本型）允许学生主动提问和检索，控制权在学生。', 'CAL-Modes'),
+            q('判断', 'CAL 教学模式', 'Tutorial（辅导型）CAL 模式的核心特征是：计算机模拟教师，进行个性化讲授、提问和诊断。', true,
+                '正确。Tutorial 模式中计算机扮演 "虚拟教师" 的角色。', 'CAL-Modes'),
+            q('单选', 'CAL 教学模式', '以下哪个模式最适合培养高阶思维和真实问题解决能力？', ['Drill & Practice', 'Simulation',
+                    'Problem-solving', 'Tutorial'
+                ], 2, 'Problem-solving（问题求解型）让学生使用知识分析问题、提出方案，培养高阶思维。', 'CAL-Modes'),
+            q('单选', 'CAL 教学模式', '操作模拟训练器（如飞行模拟器）属于哪种 CAL 模式？', ['Tutorial', 'Simulation', 'Gaming',
+                    'Inquiry'
+                ], 1, 'Simulation（模拟型）中的 "操作模拟" 子类，用于训练技能和降低真实风险。', 'CAL-Modes'),
+            q('判断', 'CAL 教学模式', '在 Gaming（游戏型）CAL 中，只要游戏有趣，学习内容可以完全脱离教学目标。', false,
+                '错误。优秀的教育游戏必须将学习目标整合到游戏玩法中，而不是 "巧克力包西蓝花"。', 'CAL-Modes')
+        );
+
+        // 4. CAL 优势与挑战 (5题)
+        QUESTION_BANK.push(
+            q('多选', 'CAL 优势与挑战', '以下属于 CAL 优势的有（  ）', ['即时反馈', '减少人际互动', '自定步调学习', '多模态呈现'], [0, 2, 3],
+                '即时反馈、自定步调、多模态呈现都是 CAL 的优势。减少人际互动是挑战，不是优势。', 'CAL-ProsCons'),
+            q('单选', 'CAL 优势与挑战', '以下哪项是 CAL 实施中的主要挑战？', ['提供即时反馈', '数据追踪学习过程', '缺乏真实人际互动', '自定步调学习'], 2,
+                '缺乏真实人际互动（Lack of human interaction）是 CAL 的重要挑战之一。', 'CAL-ProsCons'),
+            q('判断', 'CAL 优势与挑战', 'CAL 系统中的 "Hallucination（幻觉）" 是指 AI 生成虚假或不准确的内容。', true,
+                '正确。Hallucination 是大模型的常见问题，会生成看似合理但错误的内容。', 'CAL-ProsCons'),
+            q('单选', 'CAL 优势与挑战', '在 CAL 中，"Algorithmic Bias（算法偏见）" 主要源于什么？', ['训练数据本身存在偏见',
+                    '计算机硬件性能不足', '网络连接速度慢', '学生操作不熟练'
+                ], 0, '算法偏见主要源于训练数据中已存在的偏见（Preexisting Bias）。', 'CAL-ProsCons'),
+            q('判断', 'CAL 优势与挑战', 'CAL 的 "Accessibility（可及性）" 是指所有学生都能平等地访问数字资源和设备。', true,
+                '正确。Accessibility 强调 CAL 系统应打破时空限制，让学习资源触手可及。', 'CAL-ProsCons')
+        );
+
+        // 5. CSCL 基础 (6题)
+        QUESTION_BANK.push(
+            q('单选', 'CSCL 基础', '根据 CSCL 的观点，学习的本质是什么？', ['知识的传递', '意义的建构', '信息的储存', '行为的训练'], 1,
+                'CSCL 认为学习是意义建构（Meaning-making）的过程，而不是简单的知识传递。', 'CSCL-Basic'),
+            q('单选', 'CSCL 基础', '学习共同体（Learning Community）的核心特征不包括以下哪项？', ['归属感', '信任感', '竞争感', '互惠感'], 2,
+                '竞争感（Competition）不是学习共同体的核心要素，共同体强调合作与共享。', 'CSCL-Basic'),
+            q('判断', 'CSCL 基础', '在 CSCL 中，"知识是社会的" 意味着知识完全由社会决定，个人无法创造新知识。', false,
+                '错误。知识是社会的，但个人在社会互动中也能建构和创造新知识。', 'CSCL-Basic'),
+            q('单选', 'CSCL 基础', '学习共同体的四个关键要素是：归属感、信任感、分享感和（  ）', ['成就感', '互惠感', '责任感', '荣誉感'], 1,
+                '四个要素：归属感（Belonging）、信任感（Trust）、分享感（Sharing）、互惠感（Reciprocity）。', 'CSCL-Basic'),
+            q('判断', 'CSCL 基础', 'Collaborative Learning（协作学习）强调分工合作，各成员独立完成部分任务后合并成果。', false,
+                '错误。这是 Cooperative Learning（合作学习）的特征，协作学习强调共同参与和共同建构。', 'CSCL-Basic'),
+            q('单选', 'CSCL 基础', '在 CSCL 中，"知识是分布的" 这一观点意味着什么？', ['知识只存在于专家脑中', '知识分散于群体、工具和环境中',
+                    '知识只能通过书本获取', '知识是静态不变的'
+                ], 1, '分布式认知观点认为知识分布在群体成员、工具和环境中，而非集中在个体。', 'CSCL-Basic')
+        );
+
+        // 6. CSCL 三大理论 (6题)
+        QUESTION_BANK.push(
+            q('单选', 'CSCL 三大理论', 'Socio-cognitive approach（社会认知理论）在 CSCL 中主要关注什么？', ['协作对个体认知发展的影响',
+                    '小组整体的知识建构过程', '非人行动者（如技术）的作用', '文化历史背景对学习的影响'
+                ], 0, '社会认知理论关注协作学习如何促进个体的认知和动机发展。', 'CSCL-Theories'),
+            q('单选', 'CSCL 三大理论', 'Group Cognition（群体认知）理论认为，认知的基本单位是（  ）', ['个体学习者', '小组/群体', '教师', '计算机系统'],
+                1, '群体认知理论将小组（而非个体）视为认知的基本单位。', 'CSCL-Theories'),
+            q('单选', 'CSCL 三大理论', 'Knowledge Building（知识建构）理论强调学生在协作中应（  ）', ['完成教师布置的任务',
+                    '像科学家一样改进集体想法', '专注于个人成绩提升', '减少与他人的互动'
+                ], 1, '知识建构理论鼓励学生像科学家一样，为完善集体知识库而协作。', 'CSCL-Theories'),
+            q('判断', 'CSCL 三大理论', '在 CSCL 中，"Over-scripting（过度脚本化）" 是指对协作过程进行了充分的结构化支持，有助于提升学习效果。',
+                false, '错误。过度脚本化会限制学生的主体性和对话空间，反而不利于协作学习。', 'CSCL-Theories'),
+            q('单选', 'CSCL 三大理论', '以下哪个理论最强调 "小组通过对话和共享工件来建构知识"？', ['Socio-cognitive', 'Group Cognition',
+                    'Behaviorism', 'Cognitivism'
+                ], 1, 'Group Cognition 强调小组通过对话、共享工件（如笔记、图表）来建构知识。', 'CSCL-Theories'),
+            q('多选', 'CSCL 三大理论', '影响 CSCL 的三大主流理论包括（  ）', ['Socio-cognitive approach', 'Group Cognition',
+                    'Knowledge Building', 'Operant Conditioning'
+                ], [0, 1, 2], '三大理论：社会认知、群体认知、知识建构。操作条件反射（Operant Conditioning）是行为主义理论。',
+                'CSCL-Theories')
+        );
+
+        // 7. CSCL 7大可供性 (7题)
+        QUESTION_BANK.push(
+            q('单选', 'CSCL 7大可供性', '以下哪项不属于 CSCL 的 7 大技术可供性？', ['Establishing a joint task', 'Communication',
+                    'Individual Assessment', 'Monitoring and regulation'
+                ], 2, '个人评估（Individual Assessment）不属于 CSCL 的 7 大可供性，其他三项都是。', 'CSCL-Afford'),
+            q('单选', 'CSCL 7大可供性', '"Sharing resources（共享资源）" 这一可供性主要解决什么问题？', ['小组成员无法见面', '成员难以共享和获取彼此的资源',
+                    '小组任务不够真实', '成员之间缺乏信任'
+                ], 1, '共享资源可供性帮助成员分享和获取与任务相关的资源。', 'CSCL-Afford'),
+            q('单选', 'CSCL 7大可供性', '"Monitoring and regulation（监控与调节）" 的可供性旨在帮助学生（  ）', ['监控和调节自己的协作过程',
+                    '完成所有学习任务', '代替教师进行管理', '减少与他人的互动'
+                ], 0, '监控与调节帮助学生了解协作状态并做出调整，培养自我调节能力。', 'CSCL-Afford'),
+            q('判断', 'CSCL 7大可供性', '在 CSCL 中，"Engaging in productive processes" 可供性要求对协作过程进行严格脚本化，以确保高效。',
+                false, '错误。该可供性需要任务结构化，但也要避免过度脚本化（Over-scripting）。', 'CSCL-Afford'),
+            q('多选', 'CSCL 7大可供性', '以下属于 CSCL 7 大可供性的有（  ）', ['Communication', 'Sharing resources',
+                    'Engaging in co-construction', 'Finding & building groups & communities'
+                ], [0, 1, 2, 3], '四项全部属于 CSCL 的 7 大可供性。', 'CSCL-Afford'),
+            q('单选', 'CSCL 7大可供性', '"Engaging in co-construction（共同建构）" 可供性的核心目标是（  ）', ['让每个成员独立完成任务',
+                    '建立和维持共同理解，共同建构知识', '减少成员之间的讨论', '加快任务完成速度'
+                ], 1, '共同建构旨在通过讨论和协作建立共享理解，共同建构新知识。', 'CSCL-Afford'),
+            q('判断', 'CSCL 7大可供性', '"Finding & building groups & communities" 可供性只适用于在线协作环境，不适用于面对面协作。',
+                false, '错误。该可供性同样适用于面对面环境中的分组和社区建设。', 'CSCL-Afford')
+        );
+
+        // 8. 个性化学习定义与特征 (5题)
+        QUESTION_BANK.push(
+            q('单选', '个性化学习定义与特征', '个性化学习（Personalized Learning）的核心目标是（  ）', ['统一所有学生的学习进度',
+                    '根据个体差异定制学习体验', '完全由系统控制学习路径', '减少学生之间的互动'
+                ], 1, '个性化学习根据学习者的认知、情感、动机、社会文化等差异定制学习体验。', 'PL-Def'),
+            q('多选', '个性化学习定义与特征', '以下属于个性化学习特征的有（  ）', ['以学习者为中心', '灵活的学习路径', '自定步调', '统一的教学内容'], [0, 1,
+                    2
+                ], '个性化学习强调以学习者为中心、灵活路径、自定步调，而非统一内容。', 'PL-Def'),
+            q('判断', '个性化学习定义与特征', '个性化学习等同于 "一对一辅导"，两者没有区别。', false,
+                '错误。个性化学习可以通过多种方式实现（包括技术辅助），不限于一对一辅导。', 'PL-Def'),
+            q('单选', '个性化学习定义与特征', '在个性化学习中，"数据驱动" 的含义是（  ）', ['教师凭经验判断', '基于学生的学习数据做出教学决策',
+                    '完全依赖人工智能', '忽略学生的个体差异'
+                ], 1, '数据驱动意味着利用学习过程中收集的数据来指导教学决策。', 'PL-Def'),
+            q('判断', '个性化学习定义与特征', '个性化学习的目标是为每个学生提供 "适合的教育"，满足其个性化需求。', true,
+                '正确。个性化学习的核心理念就是因材施教，提供适合每个学生的教育。', 'PL-Def')
+        );
+
+        // 9. 个性化 vs 自适应 (4题)
+        QUESTION_BANK.push(
+            q('单选', '个性化 vs 自适应', '个性化学习（Personalized Learning）与自适应学习（Adaptive Learning）的核心区别是（  ）',
+                ['个性化是手段，自适应是目的', '个性化是目的，自适应是手段', '两者完全相同', '自适应更强调学生控制'], 1,
+                '个性化是目的（关注全面需求），自适应是手段（技术实时调整）。', 'PL-vs-AL'),
+            q('判断', '个性化 vs 自适应', '在自适应学习系统中，学生通常拥有完全的选择权和自主控制权。', false,
+                '错误。自适应学习主要由系统控制调整，学生不一定有选择权。', 'PL-vs-AL'),
+            q('单选', '个性化 vs 自适应', '以下哪个描述更符合 "自适应学习（Adaptive Learning）" 的特征？', ['学生自由选择学习内容',
+                    '系统根据算法实时调整难度和内容', '教师为每个学生单独设计课程', '所有学生学习相同的材料'
+                ], 1, '自适应学习的核心是系统根据算法实时调整，以匹配学习者的状态。', 'PL-vs-AL'),
+            q('判断', '个性化 vs 自适应', '"自适应是手段，个性化是目的" 这一说法准确地概括了两者的关系。', true,
+                '正确。自适应技术是实现个性化学习的工具和手段。', 'PL-vs-AL')
+        );
+
+        // 10. 个性化学习理论 (6题)
+        QUESTION_BANK.push(
+            q('单选', '个性化学习理论', 'Mastery Learning（掌握学习）理论的核心主张是（  ）', ['学生应快速完成所有学习内容',
+                    '学生必须完全掌握当前知识才能进入下一阶段', '学习内容应由学生自由选择', '教师应减少对学生的反馈'
+                ], 1, '掌握学习强调学生必须达到掌握水平才能进入新内容。', 'PL-Theories'),
+            q('单选', '个性化学习理论', 'Self-Determination Theory（自我决定理论）提出的三大基本心理需求是（  ）', ['自主、胜任、归属',
+                    '安全、尊重、自我实现', '生存、关系、成长', '权力、成就、亲和'
+                ], 0, '自我决定理论的三大需求：Autonomy（自主）、Competence（胜任）、Relatedness（归属）。', 'PL-Theories'),
+            q('单选', '个性化学习理论', 'Control-Value Theory（控制-价值理论）主要解释的是（  ）', ['学习者的情绪如何影响学习',
+                    '学习者的认知能力如何发展', '学习者的社会互动模式', '学习者的记忆存储机制'
+                ], 0, '控制-价值理论解释学习者的情绪（如焦虑、无聊）如何受控制感和价值感影响。', 'PL-Theories'),
+            q('判断', '个性化学习理论', 'Self-Efficacy（自我效能感）是指学生对自己能否完成学习任务的信念。', true,
+                '正确。自我效能感是 "我相信我能行" 的信念，影响学习动机和坚持性。', 'PL-Theories'),
+            q('单选', '个性化学习理论', 'Cognitive Load Theory（认知负荷理论）提醒我们在设计个性化学习时应（  ）', ['给所有学生提供相同的信息量',
+                    '根据学生的工作记忆容量调整信息呈现', '增加学习内容的复杂性', '减少所有类型的认知负荷'
+                ], 1, '认知负荷理论认为工作记忆容量有限，应根据学生能力调整信息量。', 'PL-Theories'),
+            q('多选', '个性化学习理论', '以下属于指导个性化学习的动机理论有（  ）', ['Self-Determination Theory',
+                    'Self-Efficacy Theory', 'Control-Value Theory', 'Behaviorism'
+                ], [0, 1, 2], '自我决定、自我效能、控制-价值都是动机理论。行为主义（Behaviorism）不属于。', 'PL-Theories')
+        );
+
+        // 11. Plass & Pawar 两层模型 (5题)
+        QUESTION_BANK.push(
+            q('单选', 'Plass & Pawar 模型', 'Plass & Pawar 的两层适配模型（Two-level model）中，"Macro-level（宏观层面）" 不包括以下哪项？',
+                ['准备学习（Preparation）', '学习评估（Assessment）', '跨课程进程（Cross-course）', '交互类型（Interaction type）'], 3,
+                '交互类型属于 Micro-level（微观层面）的核心学习活动调整。', 'Plass-Pawar'),
+            q('单选', 'Plass & Pawar 模型', '在 Plass & Pawar 模型中，"Micro-level" 的适配主要发生在（  ）', ['课程整体规划阶段',
+                    '具体学习活动内部', '学期末总结评价', '学校管理层面'
+                ], 1, 'Micro-level 适配发生在具体学习活动内部，如交互类型、难度递进等。', 'Plass-Pawar'),
+            q('判断', 'Plass & Pawar 模型', 'Plass & Pawar 的宏观层面（Macro-level）适配包括 "Rehearsal schedule（复述安排）"。',
+                false, '错误。复述安排（Rehearsal schedule）属于微观层面（Micro-level）的核心学习活动调整。', 'Plass-Pawar'),
+            q('单选', 'Plass & Pawar 模型', '以下哪个属于 Plass & Pawar 模型中 "Micro-level" 的适配类型？', ['Cross-course progression',
+                    'Learner support', 'Progression of difficulty', 'Preparation of learning'
+                ], 2, '难度递进（Progression of difficulty）是微观层面核心学习活动的适配类型。', 'Plass-Pawar'),
+            q('判断', 'Plass & Pawar 模型', 'Plass & Pawar 的两层模型将适配分为 "宏观（Macro）" 和 "微观（Micro）" 两个层面。', true,
+                '正确。该模型的核心结构就是宏观和微观两个层面的适配。', 'Plass-Pawar')
+        );
+
+        // 12. VanLehn 双循环模型 (6题)
+        QUESTION_BANK.push(
+            q('单选', 'VanLehn 双循环模型', '在 VanLehn 双循环模型中，"Outer loop（外循环）" 的主要功能是（  ）', ['提供步骤级反馈',
+                    '选择下一个学习任务', '评估学生情绪', '生成学习内容'
+                ], 1, '外循环负责选择下一个任务（Task selection）。', 'VanLehn'),
+            q('单选', 'VanLehn 双循环模型', '"Inner loop（内循环）" 在 VanLehn 模型中主要负责（  ）', ['决定课程整体安排',
+                    '在步骤级别提供辅导和反馈', '管理学生档案', '设计教学大纲'
+                ], 1, '内循环负责步骤级的辅导服务，如提示、反馈等。', 'VanLehn'),
+            q('单选', 'VanLehn 双循环模型', '以下哪个是 VanLehn 内循环提供的 "Minimal feedback（最小反馈）"？', ['提示下一步该做什么',
+                    '只告诉学生对或错', '针对具体错误给出解释', '展示完整的解题过程'
+                ], 1, '最小反馈只给出正确/错误的判断（如红对勾/红叉）。', 'VanLehn'),
+            q('判断', 'VanLehn 双循环模型', '在 VanLehn 模型中，"Error-specific feedback" 是指系统告诉学生 "你错了，正确答案是 X"。',
+                false, '错误。错误特异性反馈是针对具体错误类型给出解释（如 "你似乎把加法当成了乘法"），而非只给正确答案。', 'VanLehn'),
+            q('单选', 'VanLehn 双循环模型', '在 VanLehn 模型中，"Hints on the next step（下一步提示）" 的特点是（  ）', ['从模糊到具体逐步给出提示',
+                    '只给一次最终答案', '完全不提供提示', '由学生自己决定是否要提示'
+                ], 0, '下一步提示通常是一个从模糊到具体的序列，逐步引导学生。', 'VanLehn'),
+            q('判断', 'VanLehn 双循环模型', 'VanLehn 双循环模型中的 "外循环" 和 "内循环" 是独立运作、互不影响的。', false,
+                '错误。外循环选择任务，内循环在任务中提供步骤辅导，两者协同工作。', 'VanLehn')
+        );
+
+        // 13. 大模型与 ITS (4题)
+        QUESTION_BANK.push(
+            q('单选', '大模型与 ITS', '大语言模型（LLM）赋能个性化学习的最显著优势之一是（  ）', ['可以完全替代人类教师', '能在几分钟内构建领域模型',
+                    '能保证 100% 准确的知识评估', '不需要任何数据训练'
+                ], 1, 'LLM 可以在几分钟或几秒内构建领域模型，而传统 ITS 需要数月。', 'LLM-ITS'),
+            q('单选', '大模型与 ITS', '大语言模型在评估学习者知识状态时的主要局限是（  ）', ['评估速度太慢', '基于对话的评估不够准确',
+                    '无法处理任何文本输入', '需要昂贵的硬件设备'
+                ], 1, '目前 LLM 基于对话的知识状态评估还不够准确（not quite accurate）。', 'LLM-ITS'),
+            q('判断', '大模型与 ITS', '大语言模型可以为学习者提供即时提示和反馈，类似于人类教师的引导。', true,
+                '正确。LLM 能够根据学习者输入生成即时的提示和反馈。', 'LLM-ITS'),
+            q('判断', '大模型与 ITS', '大语言模型的出现使得传统 ITS 的 "领域模型（Domain Model）" 构建变得不再必要。', false,
+                '错误。LLM 可以快速构建领域模型，但并非完全取代，仍需人工验证和优化。', 'LLM-ITS')
+        );
+
+        // 14. CBA 与 FATE (6题)
+        QUESTION_BANK.push(
+            q('单选', 'CBA 与 FATE', 'CBA（Computer-Based Assessment）的主要优势不包括以下哪项？', ['即时反馈', '自适应题目难度',
+                    '完全消除考试焦虑', '高效数据收集'
+                ], 2, 'CBA 不能完全消除考试焦虑，这是其挑战之一。', 'CBA-FATE'),
+            q('单选', 'CBA 与 FATE', 'FATE 中的 "A" 代表什么？', ['Accuracy', 'Accountability', 'Agility', 'Acceptance'],
+                1, 'FATE = Fairness, Accountability, Transparency, Ethics。A = Accountability（问责制）。', 'CBA-FATE'),
+            q('单选', 'CBA 与 FATE', '在 FATE 中，"Transparency（透明度）" 要求 AI 系统（  ）', ['完全开源代码', '其决策逻辑可被理解和解释',
+                    '不记录任何用户数据', '完全由人工审核'
+                ], 1, '透明度要求 AI 的决策逻辑是可解释的，不能是 "黑箱（Black box）"。', 'CBA-FATE'),
+            q('判断', 'CBA 与 FATE', 'Algorithmic Bias（算法偏见）只可能出现在训练数据中，与算法设计无关。', false,
+                '错误。算法偏见可来源于预先偏见（数据）、技术偏见（设计）和新兴偏见（使用中）。', 'CBA-FATE'),
+            q('多选', 'CBA 与 FATE', 'FATE 原则包括以下哪些维度？（  ）', ['Fairness', 'Accountability', 'Transparency',
+                    'Efficiency'
+                ], [0, 1, 2], 'FATE 包括 Fairness（公平）、Accountability（问责）、Transparency（透明）、Ethics（伦理）。Efficiency 不属于。',
+                'CBA-FATE'),
+            q('判断', 'CBA 与 FATE', '在 CBA 中，"公平性（Fairness）" 意味着所有学生都应使用完全相同的测试题目。', false,
+                '错误。公平性是指测试不因种族、性别、地区等歧视学生，而非题目完全相同。', 'CBA-FATE')
+        );
+
+        // 15. 核心词汇与缩写 (6题)
+        QUESTION_BANK.push(
+            q('单选', '核心词汇与缩写', 'CSCL 的全称是？', ['Computer-Supported Collaborative Learning',
+                    'Computer-Supervised Cooperative Learning', 'Computer-Systematic Collaborative Learning',
+                    'Computer-Structured Cooperative Learning'
+                ], 0, 'CSCL = Computer-Supported Collaborative Learning（计算机支持的协作学习）。', 'Vocab'),
+            q('单选', '核心词汇与缩写', 'ITS 的中文含义是？', ['计算机辅助教学', '智能导学系统', '计算机管理教学', '计算机辅助评估'], 1,
+                'ITS = Intelligent Tutoring System（智能导学系统）。', 'Vocab'),
+            q('判断', '核心词汇与缩写', 'CAI 和 CAL 的含义完全相同，可以互换使用。', false,
+                '错误。CAI（Computer-Assisted Instruction）侧重 "教"，CAL（Computer-Assisted Learning）侧重 "学"。', 'Vocab'),
+            q('单选', '核心词汇与缩写', 'CMI 的中文含义是？', ['计算机管理教学', '计算机辅助教学', '计算机辅助学习', '计算机支持的协作学习'], 0,
+                'CMI = Computer-Managed Instruction（计算机管理教学）。', 'Vocab'),
+            q('判断', '核心词汇与缩写', 'AIGC 是指 "人工智能生成内容"，如 ChatGPT 生成的文本。', true,
+                '正确。AIGC = AI-Generated Content，是人工智能生成内容。', 'Vocab'),
+            q('单选', '核心词汇与缩写', 'CBA 的全称是？', ['Computer-Based Assessment', 'Computer-Based Application',
+                    'Computer-Basic Analysis', 'Computer-Best Approach'
+                ], 0, 'CBA = Computer-Based Assessment（计算机辅助评估）。', 'Vocab')
+        );
+
+        // ============================================================
+        //  2. 应用逻辑
+        // ============================================================
+        const app = {
+            questions: [],
+            answered: [], // 已答题索引
+            currentIndex: -1,
+            totalCorrect: 0,
+            totalAnswered: 0,
+            kpStatus: {}, // { kpKey: { total: 0, correct: 0 } }
+            isAnswered: false,
+            currentQuestion: null,
+            // 用于随机抽取（不重复）
+            remainingIndices: [],
+        };
+
+        // 初始化知识点状态
+        function initKPStatus() {
+            KP_KEYS.forEach(k => {
+                app.kpStatus[k] = { total: 0, correct: 0 };
+            });
+        }
+        initKPStatus();
+
+        // 打乱数组
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 重置所有进度
+        function resetAll() {
+            if (!confirm('确定要重置所有答题进度吗？')) return;
+            app.answered = [];
+            app.totalCorrect = 0;
+            app.totalAnswered = 0;
+            app.isAnswered = false;
+            app.currentQuestion = null;
+            initKPStatus();
+            // 重新生成剩余索引
+            app.remainingIndices = QUESTION_BANK.map((_, i) => i);
+            shuffle(app.remainingIndices);
+            app.currentIndex = -1;
+            renderStats();
+            renderKP();
+            nextQuestion();
+        }
+
+        // 初始化剩余索引
+        function initRemaining() {
+            app.remainingIndices = QUESTION_BANK.map((_, i) => i);
+            shuffle(app.remainingIndices);
+        }
+        initRemaining();
+
+        // 获取下一题
+        function nextQuestion() {
+            // 如果所有题都答完了
+            if (app.remainingIndices.length === 0) {
+                showDone();
+                return;
+            }
+            // 从剩余中取第一题
+            const idx = app.remainingIndices.pop();
+            app.currentIndex = idx;
+            app.currentQuestion = QUESTION_BANK[idx];
+            app.isAnswered = false;
+            renderQuestion();
+        }
+
+        // 显示完成状态
+        function showDone() {
+            const card = document.getElementById('qCard');
+            card.innerHTML = `
+                <div class="done-msg">
+                    <div class="big-icon">🎉</div>
+                    <h3>全部完成！</h3>
+                    <p>你已答完所有 ${QUESTION_BANK.length} 道题。<br>正确率：${app.totalAnswered > 0 ? Math.round(app.totalCorrect/app.totalAnswered*100) : 0}%</p>
+                    <p style="margin-top:12px;font-size:14px;color:#4a7cf7;">点击下方「重置进度」可重新开始练习。</p>
+                </div>
+            `;
+            document.querySelector('.actions')?.remove();
+        }
+
+        // 渲染题目
+        function renderQuestion() {
+            const q = app.currentQuestion;
+            if (!q) { showDone(); return; }
+
+            const card = document.getElementById('qCard');
+            const typeLabel = { '单选': '🔘 单选题', '多选': '☑️ 多选题', '判断': '⚖️ 判断题' } [q.type] || '📝 题目';
+
+            let optionsHtml = '';
+            const labels = 'ABCDEFGH';
+
+            if (q.type === '判断') {
+                optionsHtml = `
+                    <div class="tf-options" id="optionsContainer">
+                        <div class="option-item" data-value="true" onclick="selectOption(this)">
+                            <span class="option-icon">✅</span> 正确
+                        </div>
+                        <div class="option-item" data-value="false" onclick="selectOption(this)">
+                            <span class="option-icon">❌</span> 错误
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 单选/多选
+                const isMulti = q.type === '多选';
+                const inputType = isMulti ? 'checkbox' : 'radio';
+                optionsHtml = `<div class="options" id="optionsContainer">`;
+                q.options.forEach((opt, i) => {
+                    const letter = labels[i] || '·';
+                    optionsHtml += `
+                        <div class="option-item" data-value="${i}" onclick="selectOption(this)">
+                            <input type="${inputType}" name="qoption" value="${i}" id="opt_${i}">
+                            <span class="option-label">${letter}. ${opt}</span>
+                        </div>
+                    `;
+                });
+                optionsHtml += `</div>`;
+            }
+
+            // 知识点中文名
+            const kpName = KP_NAMES[q.kp] || q.kp;
+
+            card.innerHTML = `
+                <div class="q-meta">
+                    <span class="badge">📌 ${kpName}</span>
+                    <span class="q-type">${typeLabel}</span>
+                </div>
+                <div class="q-text">${q.text}</div>
+                ${optionsHtml}
+                <div class="feedback" id="feedback">
+                    <div class="fb-title" id="fbTitle"></div>
+                    <div class="fb-detail" id="fbDetail"></div>
+                    <div class="fb-kp" id="fbKp">📖 知识点：${kpName}</div>
+                </div>
+                <div class="actions" id="actionButtons">
+                    <button class="btn btn-primary" id="submitBtn" onclick="submitAnswer()">✅ 提交答案</button>
+                    <button class="btn btn-outline" id="nextBtn" onclick="nextQuestion()" disabled>➡️ 下一题</button>
+                </div>
+            `;
+
+            // 更新统计
+            renderStats();
+            renderKP();
+
+            // 重置交互状态
+            document.querySelectorAll('.option-item').forEach(el => {
+                el.classList.remove('selected', 'correct', 'wrong', 'disabled');
+            });
+            document.getElementById('feedback').classList.remove('show', 'correct', 'wrong');
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('nextBtn').disabled = true;
+
+            // 处理多选：允许选择多个
+            if (q.type === '多选') {
+                // 多选的逻辑在 selectOption 中处理
+            }
+        }
+
+        // 选择选项（单选/多选/判断）
+        function selectOption(el) {
+            if (app.isAnswered) return;
+            const container = document.getElementById('optionsContainer');
+            const q = app.currentQuestion;
+            if (!q) return;
+
+            if (q.type === '判断') {
+                // 清除其他选择
+                container.querySelectorAll('.option-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                el.classList.add('selected');
+                // 存储值到元素上
+                container.dataset.selected = el.dataset.value;
+            } else if (q.type === '多选') {
+                // 切换选中状态
+                el.classList.toggle('selected');
+                const checkbox = el.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = el.classList.contains('selected');
+            } else {
+                // 单选
+                container.querySelectorAll('.option-item').forEach(item => {
+                    item.classList.remove('selected');
+                    const radio = item.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = false;
+                });
+                el.classList.add('selected');
+                const radio = el.querySelector('input[type="radio"]');
+                if (radio) radio.checked = true;
+            }
+        }
+
+        // 提交答案
+        function submitAnswer() {
+            if (app.isAnswered) return;
+            const q = app.currentQuestion;
+            if (!q) return;
+
+            const container = document.getElementById('optionsContainer');
+            const feedback = document.getElementById('feedback');
+            const fbTitle = document.getElementById('fbTitle');
+            const fbDetail = document.getElementById('fbDetail');
+
+            // 收集选择的答案
+            let selectedValues = [];
+            if (q.type === '判断') {
+                const val = container.dataset.selected;
+                if (val === undefined || val === '') {
+                    alert('请先选择一个选项！');
+                    return;
+                }
+                selectedValues = [val === 'true'];
+            } else if (q.type === '多选') {
+                const checked = container.querySelectorAll('.option-item.selected');
+                if (checked.length === 0) {
+                    alert('请至少选择一个选项！');
+                    return;
+                }
+                checked.forEach(el => {
+                    selectedValues.push(parseInt(el.dataset.value));
+                });
+                selectedValues.sort((a, b) => a - b);
+            } else {
+                // 单选
+                const selected = container.querySelector('.option-item.selected');
+                if (!selected) {
+                    alert('请先选择一个选项！');
+                    return;
+                }
+                selectedValues = [parseInt(selected.dataset.value)];
+            }
+
+            // 判断正误
+            let isCorrect = false;
+            let correctAnswerDisplay = '';
+
+            if (q.type === '判断') {
+                isCorrect = selectedValues[0] === q.answer;
+                correctAnswerDisplay = q.answer ? '正确' : '错误';
+            } else if (q.type === '多选') {
+                // 比较两个数组是否相等
+                const correctArr = q.answer.slice().sort((a, b) => a - b);
+                const userArr = selectedValues.slice().sort((a, b) => a - b);
+                isCorrect = JSON.stringify(correctArr) === JSON.stringify(userArr);
+                correctAnswerDisplay = q.answer.map(i => String.fromCharCode(65 + i)).join(', ');
+            } else {
+                isCorrect = selectedValues[0] === q.answer;
+                correctAnswerDisplay = String.fromCharCode(65 + q.answer);
+            }
+
+            // 标记已答
+            app.isAnswered = true;
+            app.totalAnswered++;
+            if (isCorrect) app.totalCorrect++;
+
+            // 更新知识点状态
+            const kp = q.kp;
+            if (app.kpStatus[kp]) {
+                app.kpStatus[kp].total++;
+                if (isCorrect) app.kpStatus[kp].correct++;
+            }
+
+            // 从剩余中移除（已答）
+            // 但当前题目已经 pop 掉了，所以不需要额外操作
+
+            // 显示反馈
+            feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+            fbTitle.textContent = isCorrect ? '✅ 回答正确！' : '❌ 回答错误';
+            // 显示正确答案
+            let answerText = '';
+            if (q.type === '判断') {
+                answerText = q.answer ? '正确' : '错误';
+            } else if (q.type === '多选') {
+                answerText = q.answer.map(i => String.fromCharCode(65 + i)).join(', ');
+            } else {
+                answerText = String.fromCharCode(65 + q.answer);
+            }
+            fbDetail.innerHTML = `
+                <div><strong>你的答案：</strong> ${selectedValues.length > 0 ? (q.type==='判断'?(selectedValues[0]?'正确':'错误'):selectedValues.map(v=>String.fromCharCode(65+v)).join(', ')) : '未选'}</div>
+                <div><strong>正确答案：</strong> ${answerText}</div>
+                <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,0.06);">📖 ${q.explanation}</div>
+            `;
+
+            // 标记选项正确/错误
+            const allOptions = container.querySelectorAll('.option-item');
+            allOptions.forEach(el => {
+                el.classList.add('disabled');
+                const val = el.dataset.value;
+                let isCorrectOpt = false;
+                if (q.type === '判断') {
+                    isCorrectOpt = (val === 'true') === q.answer;
+                } else if (q.type === '多选') {
+                    isCorrectOpt = q.answer.includes(parseInt(val));
+                } else {
+                    isCorrectOpt = parseInt(val) === q.answer;
+                }
+                if (isCorrectOpt) el.classList.add('correct');
+                // 如果用户选错了，标记为wrong
+                const isSelected = el.classList.contains('selected');
+                if (isSelected && !isCorrectOpt) el.classList.add('wrong');
+                // 禁用输入
+                const input = el.querySelector('input');
+                if (input) input.disabled = true;
+            });
+
+            // 启用下一题
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = false;
+
+            // 更新统计
+            renderStats();
+            renderKP();
+
+            // 如果所有题都答完了，下一题按钮变为"查看结果"
+            if (app.remainingIndices.length === 0) {
+                document.getElementById('nextBtn').textContent = '🏁 查看结果';
+            }
+        }
+
+        // 渲染统计
+        function renderStats() {
+            document.getElementById('answeredCount').textContent = app.totalAnswered;
+            document.getElementById('totalCount').textContent = QUESTION_BANK.length;
+            document.getElementById('correctCount').textContent = app.totalCorrect;
+            const acc = app.totalAnswered > 0 ? Math.round(app.totalCorrect / app.totalAnswered * 100) : 0;
+            document.getElementById('accuracy').textContent = acc + '%';
+        }
+
+        // 渲染知识点面板
+        function renderKP() {
+            const list = document.getElementById('kpList');
+            let html = '';
+            let totalAll = 0,
+                correctAll = 0;
+
+            KP_KEYS.forEach(key => {
+                const st = app.kpStatus[key];
+                const total = st.total;
+                const correct = st.correct;
+                totalAll += total;
+                correctAll += correct;
+                const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+                const label = KP_NAMES[key] || key;
+                let fillClass = 'low';
+                if (pct >= 80) fillClass = 'mastered';
+                else if (pct >= 50) fillClass = 'partial';
+
+                html += `
+                    <div class="kp-item">
+                        <span class="kp-name">${label}</span>
+                        <div class="kp-bar">
+                            <div class="kp-fill ${fillClass}" style="width:${pct}%;"></div>
+                        </div>
+                        <span class="kp-score">${total > 0 ? pct + '%' : '—'}</span>
+                    </div>
+                `;
+            });
+
+            list.innerHTML = html;
+
+            // 总体进度条
+            const overallPct = QUESTION_BANK.length > 0 ? Math.round(app.totalAnswered / QUESTION_BANK.length * 100) : 0;
+            document.getElementById('overallFill').style.width = overallPct + '%';
+        }
+
+        // 页面加载后开始
+        window.onload = function() {
+            renderStats();
+            renderKP();
+            nextQuestion();
+        };
+
+        // 暴露全局函数供 onclick 调用
+        window.selectOption = selectOption;
+        window.submitAnswer = submitAnswer;
+        window.nextQuestion = nextQuestion;
+        window.resetAll = resetAll;
+
+        // 重置按钮
+        document.getElementById('resetBtn').addEventListener('click', resetAll);
+    </script>
+</body>
+</html>
